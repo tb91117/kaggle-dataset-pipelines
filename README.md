@@ -47,7 +47,7 @@ my-dataset/dataset-metadata.json: warning: [subfolder-skipped] raw/ is skipped b
 |---|---|
 | **Error**: Kaggle rejects it, or the page comes out wrong | title 6-50 characters, subtitle 20-80, exactly one license, `id` is `owner/slug` (no `INSERT_..._HERE` placeholders), valid `expectedUpdateFrequency`, every declared file exists and is declared once, schema fields list every column in file order (CSV, TSV, Parquet), cover is .png/.jpg/.jpeg/.webp and at least 560x280 |
 | **Warning**: silent problems and incomplete pages | `<word>` placeholders Kaggle strips, covers the CLI crops to a corner, subfolders `kaggle datasets create/version` skips, non-ASCII text the CLI would garble because it reads the file with the system encoding (cp1252 on most Windows machines), files and columns without descriptions, missing subtitle, description, tags, sources, update frequency or cover image, slugs `kaggle datasets create` rejects |
-| **Note**: worth a look, never fails | license names that aren't in Kaggle's documented ids, column types outside Kaggle's best-effort list |
+| **Note**: worth a look, never fails | license names that aren't in Kaggle's documented ids, short license ids that `kaggle datasets create` accepts but `kaggle datasets metadata --update` rejects (with the spelling the update needs), column types outside Kaggle's best-effort list |
 
 The rules come from the Kaggle CLI source and its
 [dataset metadata docs](https://github.com/Kaggle/kaggle-cli/blob/main/docs/datasets_metadata.md). It also reads the

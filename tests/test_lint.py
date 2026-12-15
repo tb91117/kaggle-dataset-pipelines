@@ -233,3 +233,29 @@ def test_non_ascii_metadata_on_a_non_utf8_system(tmp_path, monkeypatch, encoding
     assert codes(findings) == expected
     if expected:
         assert "U+00D7" in findings[0].message and "cp1252" in findings[0].message
+
+
+# `metadata --update` matches license names exactly; `create` takes the short ids in any case (kaggle-cli#1264).
+@pytest.mark.parametrize("name, expected", [
+    ("CC0-1.0", []),                                                  # same name for create and update
+    ("CC-BY-SA-4.0", []),
+    ("Attribution 4.0 International (CC BY 4.0)", []),                # what `kaggle datasets metadata` downloads
+    ("U.S. Government Works", []),
+    ("CC-BY-4.0", ["license-update-name"]),                           # create only
+    ("PDDL", ["license-update-name"]),
+    ("cc0-1.0", ["license-update-name"]),                             # wrong case: create only
+    ("CC BY 4.0", ["license-unknown"]),
+    ("CC-BY-4", ["license-unknown"]),
+])
+def test_license_names(tmp_path, name, expected):
+    assert codes(lint(make_dataset(tmp_path, licenses=[{"name": name}]), check_files=False), "note") == expected
+
+
+def test_license_update_note_names_the_accepted_spelling(tmp_path):
+    (finding,) = [f for f in lint(make_dataset(tmp_path, licenses=[{"name": "CC-BY-4.0"}])) if f.level == "note"]
+    assert '"Attribution 4.0 International (CC BY 4.0)"' in finding.message
+
+
+def test_every_documented_license_id_is_known():
+    from kaggle_dataset_lint import LICENSE_UPDATE_NAMES, LICENSES
+    assert {n.lower() for n in LICENSES} <= set(LICENSE_UPDATE_NAMES)
