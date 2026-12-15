@@ -31,6 +31,9 @@ No dependencies: it is a single standard-library file, so you can also just down
 [`src/kaggle_dataset_lint.py`](https://github.com/tb91117/kaggle-dataset-pipelines/blob/main/src/kaggle_dataset_lint.py) and run `python kaggle_dataset_lint.py my-dataset`.
 Install `pyarrow` too if you want Parquet columns checked.
 
+A walkthrough on Kaggle builds a dataset with the usual mistakes, lints it and fixes each finding:
+[Check Your Dataset Metadata Before Upload](https://www.kaggle.com/code/teddybrown414/check-your-dataset-metadata-before-upload).
+
 ```text
 my-dataset/dataset-metadata.json: error: [title-length] title is 51 characters; Kaggle allows 6-50
 my-dataset/dataset-metadata.json: warning: [html-stripped] description contains <unit>: Kaggle's renderer drops unknown HTML tags, so the text disappears (`ng_<source>_mw` shows as `ng__mw`). Write {unit} or &lt;unit&gt;
@@ -160,6 +163,7 @@ With `private` or `public`, the kernel reads a Kaggle Secret named `KAGGLE_API_T
 | `push_cover.py` | Uploads metadata + cover with a crop that covers the whole image (the kaggle CLI crops the top-left corner). |
 | `make_kaggle_pipeline.py` | Turns a fetch + build pair into a single Kaggle script kernel. |
 | `make_notebooks.py` | Generates the example notebooks that accompany each dataset. |
+| `make_lint_notebook.py` | Generates the kaggle-dataset-lint walkthrough notebook. |
 | `profile_csv.py` | Prints a compact column profile of every CSV under a dataset folder. |
 
 ## Licenses
