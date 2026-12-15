@@ -27,7 +27,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 METADATA_FILES = ("dataset-metadata.json", "datapackage.json")  # the CLI accepts both, in this order
 COVER_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
@@ -44,6 +44,33 @@ LICENSES = {
     "CC-BY-NC-ND-4.0", "ODC-BY-1.0", "LGPL-3.0", "AGPL-3.0", "FDL-1.3", "EU-ODP-Legal-Notice", "apache-2.0",
     "GPL-3.0",
 }
+# `kaggle datasets create` takes the short ids above, in any case. `kaggle datasets metadata --update` sends the name
+# in a field the server matches exactly against its own names, so 16 short ids (and any id in other case) fail there
+# with "You've specified an invalid license" (Kaggle/kaggle-cli#1264). Keys: short id in lower case; values: the
+# name the update accepts, which is also what `kaggle datasets metadata` downloads.
+LICENSE_UPDATE_NAMES = {
+    "cc0-1.0": "CC0-1.0", "reddit-api": "reddit-api", "cc-by-nc-sa-4.0": "CC-BY-NC-SA-4.0", "unknown": "unknown",
+    "dbcl-1.0": "DbCL-1.0", "odbl-1.0": "ODbL-1.0", "world-bank": "world-bank", "cc-by-sa-4.0": "CC-BY-SA-4.0",
+    "gpl-2.0": "GPL-2.0", "cc-by-sa-3.0": "CC-BY-SA-3.0", "copyright-authors": "copyright-authors", "other": "other",
+    "cc-by-4.0": "Attribution 4.0 International (CC BY 4.0)",
+    "cc-by-nc-4.0": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+    "pddl": "ODC Public Domain Dedication and Licence (PDDL)",
+    "cc-by-3.0": "Attribution 3.0 Unported (CC BY 3.0)",
+    "cc-by-3.0-igo": "Attribution 3.0 IGO (CC BY 3.0 IGO)",
+    "us-government-works": "U.S. Government Works",
+    "cc-by-nc-sa-3.0-igo": "Attribution-NonCommercial-ShareAlike 3.0 IGO (CC BY-NC-SA 3.0 IGO)",
+    "cdla-permissive-1.0": "Community Data License Agreement - Permissive - Version 1.0",
+    "cdla-sharing-1.0": "Community Data License Agreement - Sharing - Version 1.0",
+    "cc-by-nd-4.0": "Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)",
+    "cc-by-nc-nd-4.0": "Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)",
+    "odc-by-1.0": "ODC Attribution License (ODC-By)",
+    "lgpl-3.0": "GNU Lesser General Public License 3.0",
+    "agpl-3.0": "GNU Affero General Public License 3.0",
+    "fdl-1.3": "GNU Free Documentation License 1.3",
+    "eu-odp-legal-notice": "EU ODP Legal Notice",
+    "apache-2.0": "apache-2.0", "mit": "MIT", "gpl-3.0": "GPL-3.0",
+}
+LICENSE_API_NAMES = set(LICENSE_UPDATE_NAMES.values())
 FIELD_TYPES = {  # the docs call this list best-effort; "number" is used in the docs' own example
     "number", "string", "boolean", "numeric", "datetime", "id", "uuid", "latitude", "longitude", "coordinates", "country",
     "province", "postalcode", "address", "email", "url", "integer", "decimal", "city",
@@ -189,9 +216,17 @@ def _check_metadata(r: _Report, meta: dict):
         name = (licenses[0] or {}).get("name") if isinstance(licenses[0], dict) else None
         if not name:
             r.error("license-count", 'the license entry has no "name"')
-        elif name not in LICENSES:
+        elif name in LICENSE_API_NAMES:
+            pass  # the name `kaggle datasets metadata` downloads; `metadata --update` accepts it as is
+        elif name.lower() not in LICENSE_UPDATE_NAMES:
             r.note("license-unknown", f'license "{name}" is not one of the ids in Kaggle\'s docs (e.g. CC0-1.0, '
-                                      "CC-BY-4.0, PDDL, other); Kaggle also accepts its display names, so check the spelling")
+                                      "CC-BY-4.0, PDDL, other) or a name `kaggle datasets metadata` downloads; "
+                                      "check the spelling")
+        else:
+            r.note("license-update-name", f'`kaggle datasets create` accepts license "{name}", but `kaggle datasets '
+                                          "metadata --update` rejects it (\"You've specified an invalid license\"). "
+                                          f'To update metadata from this file, write "{LICENSE_UPDATE_NAMES[name.lower()]}" '
+                                          "(Kaggle/kaggle-cli#1264)")
 
     desc = meta.get("description") or ""
     if not desc.strip():
