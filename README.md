@@ -83,7 +83,7 @@ jobs:
 The step's `errors` and `warnings` outputs hold the counts. Without the Action:
 
 ```yaml
-- run: pip install kaggle-dataset-lint==0.4.0
+- run: pip install kaggle-dataset-lint==0.5.0
 - run: kaggle-dataset-lint --format github data/my-dataset
 ```
 
@@ -91,7 +91,7 @@ The step's `errors` and `warnings` outputs hold the counts. Without the Action:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/tb91117/kaggle-dataset-pipelines
-    rev: v0.4.0
+    rev: v0.5.0
     hooks:
       - id: kaggle-dataset-lint
 ```
